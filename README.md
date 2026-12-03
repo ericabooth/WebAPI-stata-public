@@ -1,6 +1,6 @@
-# webapi — fetch an authenticated JSON web API into Stata
+# webapi — fetch a JSON web API into Stata
 
-**Turn any JSON web API into a Stata dataset in one command, with no external dependencies.**
+**Turn any JSON web API into a Stata dataset in one command with no external dependencies.**
 
 ```stata
 webapi get using "https://data.cdc.gov/resource/bi63-dtpu.json", ///
