@@ -1,6 +1,6 @@
-# webapi — fetch a JSON web API into Stata
+# webapi: fetch a JSON web API into Stata
 
-**Turn any JSON web API into a Stata dataset in one command with no external dependencies.**
+**Read the reply from a JSON web API into a Stata dataset with one command and no external dependencies.**
 
 ```stata
 webapi get using "https://data.cdc.gov/resource/bi63-dtpu.json", ///
@@ -9,7 +9,7 @@ webapi get using "https://data.cdc.gov/resource/bi63-dtpu.json", ///
 
 `webapi` performs one HTTP request, authenticates it, and reads the JSON reply back into Stata as variables and observations. It is a small, dependency-free generalisation of the pattern behind [`googlesheets`](https://github.com/ericabooth/googlesheets-stata-public) and [`googlechart`](https://github.com/ericabooth/googlechart-stata-public): a request to a URL, an authentication step, and a JSON reply parsed into memory.
 
-The network and JSON work is done by a companion Python helper that uses only the Python **standard library** — no `pip` packages, no virtualenv. The only requirement is Stata 16 or later and a working `python3` on the PATH (`python` on Windows). Stata does not ship this interpreter; install Python 3 from python.org or your system's package manager.
+The network and JSON work is done by a companion Python helper that uses only the Python **standard library**, with no `pip` packages and no virtualenv. The only requirement is Stata 16 or later and a working `python3` on the PATH (`python` on Windows). Stata does not ship this interpreter; install Python 3 from python.org or your system's package manager.
 
 ## Install
 
@@ -29,7 +29,7 @@ help webapi
 | | |
 |---|---|
 | **Request** | `get` or `post`, with query `params()`, request `headers()`, and a `body()` for POST |
-| **Auth** | `bearer()`, `apikeyheader()`, `apikeyparam()`, or `basicauth()` — pick what the API wants |
+| **Auth** | `bearer()`, `apikeyheader()`, `apikeyparam()`, or `basicauth()`, whichever the API requires |
 | **Shape** | `records()` names the JSON array to turn into rows; nested object fields flatten automatically to columns; `stringall` imports every column as a string |
 | **Poll** | `every(seconds)` `times(n)` re-fetches a live endpoint on an interval and stacks the snapshots into a panel; `times()` defaults to 12 when `every()` is set |
 | **Control** | `timeout(seconds)` (default 30), `tsv(path)` keeps the intermediate TSV, `verbose` echoes the Python call |
@@ -43,7 +43,7 @@ help webapi
 webapi get using "https://jsonplaceholder.typicode.com/users", clear
 ```
 
-**A real health API** — CDC's NCHS leading-causes-of-death dataset on Socrata, filtered and with a header:
+**A real health API**: CDC's NCHS leading-causes-of-death dataset on Socrata, filtered and with a header:
 
 ```stata
 webapi get using "https://data.cdc.gov/resource/bi63-dtpu.json", ///
@@ -80,12 +80,12 @@ webapi get using "https://api.example.org/v1/status", ///
 - **Numbers sent as strings.** By default each column gets the type `import delimited` picks, so a column of numeric-looking strings (Socrata sends every number as a string) arrives as numbers. Codes with leading zeros (ZIP, FIPS, `"001"`) lose the zeros; add `stringall` to keep every column exactly as sent.
 - **Column names.** Nested fields flatten to dotted names (`geo.lat` becomes `geolat`, with the full name in the variable label). If a record has both a literal `"a.b"` key and a nested `a{b}`, the second becomes `a.b_2` and `webapi` prints a note.
 - **Text.** The reply is read as UTF-8, so non-ASCII text arrives intact, and a line break inside a value (LF, CRLF or CR) stays in the value as one line break. In the other direction, a `body()`, header, parameter or token may contain line breaks and tabs; they are sent as typed (before v0.1.4 only the first line of a multi-line `body()` was sent).
-- **Temporary errors.** A `get` that meets HTTP 429 or 5xx, a timeout, or a dropped connection is sent again after 2 seconds, up to two more times; a `post` is never sent twice. In a polling run, a poll that still fails is reported and skipped, polling continues, and `r(failed)` counts the skipped polls (since v0.1.5).
+- **Temporary errors.** A `get` that fails with HTTP 429 or 5xx, a timeout, or a dropped connection is sent again after 2 seconds, up to two more times; a `post` is never sent twice. In a polling run, a poll that still fails is reported and skipped, polling continues, and `r(failed)` counts the skipped polls (since v0.1.5).
 - **Secrets.** Store tokens in a global set in `profile.do`; never commit a token to a public repo, and prefer headers over query strings for keys.
 
 ## Relationship to other tools
 
-`webapi` focuses on the *authenticated request-and-shape* workflow, not on JSON parsing as such. For JSON parsing in other contexts see [`jsonio`](https://github.com/wbuchanan/StataJSON) (Buchanan) and `insheetjson` / `libjson` (Lindsley). Where those read JSON you already have, `webapi` fetches it — with authentication, query parameters, and record-flattening — in one line.
+`webapi` focuses on the *authenticated request-and-shape* workflow, not on JSON parsing as such. For JSON parsing in other contexts see [`jsonio`](https://github.com/wbuchanan/StataJSON) (Buchanan) and `insheetjson` / `libjson` (Lindsley). Where those read JSON you already have, `webapi` fetches it in one line, with authentication, query parameters, and record flattening.
 
 ## Author and license
 

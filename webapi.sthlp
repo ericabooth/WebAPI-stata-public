@@ -106,9 +106,9 @@ URL-encoded for you.{p_end}
 {title:Authentication}
 
 {pstd}
-Pick whichever the API expects.  {cmd:bearer()} sets an
+Pick whichever the API requires.  {cmd:bearer()} sets an
 {cmd:Authorization: Bearer} header; {cmd:apikeyheader()} and
-{cmd:apikeyparam()} carry an API key in a header or the query string;
+{cmd:apikeyparam()} send an API key in a header or the query string;
 {cmd:basicauth()} sends HTTP basic credentials.  A public API needs none of
 these.  Store secrets in a global (for example {cmd:$API_TOKEN} set in your
 {it:profile.do}) and pass {cmd:bearer("$API_TOKEN")} rather than pasting the
@@ -168,7 +168,7 @@ keyed by {cmd:_poll} and {cmd:_polltime}:{p_end}
 {title:Remarks}
 
 {pstd}
-{bf:Temporary errors.}  When a {cmd:get} request meets an error that usually
+{bf:Temporary errors.}  When a {cmd:get} request fails with an error that usually
 clears within seconds (HTTP 429 or 5xx, a timeout, or a dropped connection),
 {cmd:webapi} prints a note and sends the request again after 2 seconds, up to
 two more times.  A {cmd:post} request is never sent twice.  In a polling run
@@ -191,7 +191,7 @@ A literal backtick is typed as {cmd:\`} in the same way.{p_end}
 {pstd}
 {bf:Column names.}  Nested fields flatten to dotted names ({cmd:geo.lat}),
 which {help import delimited} turns into variable names ({cmd:geolat}) and
-keeps in full as the variable label.  If a record holds both a literal key
+keeps in full as the variable label.  If a record contains both a literal key
 {cmd:"a.b"} and a nested {cmd:a}{c -(}{cmd:b}{c )-}, the second becomes
 {cmd:a.b_2} and {cmd:webapi} prints a note, so neither value is dropped.
 Nested arrays are kept as compact JSON text.{p_end}
