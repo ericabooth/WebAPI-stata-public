@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.4  2026-11-09}{...}
+{* *! version 0.1.5  2026-12-19}{...}
 {viewerjumpto "Syntax" "webapi##syntax"}{...}
 {viewerjumpto "Description" "webapi##description"}{...}
 {viewerjumpto "Options" "webapi##options"}{...}
@@ -125,7 +125,8 @@ token into the do-file.
 rows accumulated across all polls{p_end}
 {synopt :{cmd:r(ncols)}}number of columns (single-request calls only; not
 returned when polling){p_end}
-{synopt :{cmd:r(polls)}}number of polls completed (polling calls only){p_end}
+{synopt :{cmd:r(polls)}}number of polls made, including any that failed (polling calls only){p_end}
+{synopt :{cmd:r(failed)}}number of polls that failed and were skipped (polling calls only){p_end}
 
 {pstd}
 Note: a polling call ({cmd:every()} with {cmd:times()}) always replaces the
@@ -133,7 +134,7 @@ data in memory, whether or not {cmd:clear} is specified.{p_end}
 {synoptset 20 tabbed}{...}
 
 {p2col 5 20 24 2: Macros}{p_end}
-{synopt :{cmd:r(http)}}HTTP status code (of the last poll when polling){p_end}
+{synopt :{cmd:r(http)}}HTTP status code (of the last successful poll when polling){p_end}
 {synopt :{cmd:r(url)}}the request URL{p_end}
 {p2colreset}{...}
 
@@ -165,6 +166,15 @@ keyed by {cmd:_poll} and {cmd:_polltime}:{p_end}
 
 {marker remarks}{...}
 {title:Remarks}
+
+{pstd}
+{bf:Temporary errors.}  When a {cmd:get} request meets an error that usually
+clears within seconds (HTTP 429 or 5xx, a timeout, or a dropped connection),
+{cmd:webapi} prints a note and sends the request again after 2 seconds, up to
+two more times.  A {cmd:post} request is never sent twice.  In a polling run
+({cmd:every()} or {cmd:times()}), a poll that still fails is reported and
+skipped, and polling continues on schedule; {cmd:r(failed)} counts the
+skipped polls.  The command stops with an error only if every poll fails.
 
 {pstd}
 {bf:A note on the dollar sign.}  Some APIs (Socrata's {cmd:$limit},

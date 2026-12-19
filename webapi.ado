@@ -1,4 +1,8 @@
-*! webapi v0.1.4  2026-11-09
+*! webapi v0.1.5  2026-12-19
+*! v0.1.5: a GET that meets a temporary error (HTTP 5xx or 429, a timeout, a
+*!   dropped connection) is sent again after 2 seconds, up to two more
+*!   times; in a polling run a poll that still fails is reported and
+*!   skipped, and polling continues (r(failed) counts them).
 *! v0.1.4: the request file is written from Mata, with backslash, line
 *!   break, carriage return and tab escaped: a body() (or header, parameter
 *!   or token) that spans several lines reaches the API whole -- only its
@@ -120,8 +124,19 @@ program define webapi, rclass
     if "`stringall'" != "" local scols "stringcols(_all)"
 
     tempfile master
+    local nok 0
+    local nfail 0
 
     forvalues _p = 1/`times' {
+      * A GET that meets a temporary server or network error (HTTP 5xx or
+      * 429, a timeout, a dropped connection) is sent again after 2 seconds,
+      * up to two more times.  A POST is never re-sent.
+      local _try 0
+      local _again 1
+      while `_again' {
+        local ++_try
+        local _again 0
+        capture erase `"`status'"'
         quietly shell `PY' "`helper'" "`argjson'" "`status'"
 
         capture confirm file `"`status'"'
@@ -162,7 +177,24 @@ program define webapi, rclass
         }
         file close `sh'
 
+        if `"`macval(st)'"' != "ok" & "`method'" == "GET" & `_try' <= 2 {
+            mata: st_local("_again", strofreal(_wa_transient(st_local("err"), st_local("msg"))))
+            if `_again' {
+                mata: printf("{txt}webapi note: %s, sending the request again in 2 seconds\n", _wa_short(st_local("err"), st_local("msg")))
+                sleep 2000
+            }
+        }
+      }
+
         if `"`macval(st)'"' != "ok" {
+            if `polling' {
+                * One failed poll does not end a polling run: report it, skip
+                * it, and keep polling on schedule.
+                local ++nfail
+                mata: printf("{txt}  poll %s/%s at %s: failed (%s), skipped\n", st_local("_p"), st_local("times"), c("current_time"), _wa_short(st_local("err"), st_local("msg")))
+                if `_p' < `times' & `every' > 0 sleep `=int(`every'*1000)'
+                continue
+            }
             * Print the message from Mata with SMCL braces escaped, so quotes,
             * braces, backticks and "$" in an error body show as sent.
             mata: st_local("msg", _wa_smclsafe(st_local("msg")))
@@ -171,7 +203,7 @@ program define webapi, rclass
             exit 198
         }
         mata: st_local("haswarn", strofreal(st_local("warn") != ""))
-        if `haswarn' & `_p' == 1 {
+        if `haswarn' & `nok' + `nfail' == 0 {
             mata: printf("{txt}webapi note: %s\n", _wa_smclsafe(st_local("warn")))
         }
 
@@ -181,8 +213,10 @@ program define webapi, rclass
             import delimited using `"`macval(outdata)'"', delimiters(tab) bindquote(strict) varnames(1) encoding("utf-8") clear `scols'
             quietly gen long _poll = `_p'
             quietly gen str12 _polltime = "`c(current_time)'"
-            if `_p' > 1 quietly append using `"`master'"'
+            if `nok' > 0 quietly append using `"`master'"'
             quietly save `"`master'"', replace
+            local ++nok
+            local okhttp "`http'"
             display as text "  poll `_p'/`times' at `c(current_time)': `nrows' rows (HTTP `http')"
             if `_p' < `times' & `every' > 0 sleep `=int(`every'*1000)'
         }
@@ -192,10 +226,21 @@ program define webapi, rclass
     }
 
     if `polling' {
+        if `nok' == 0 {
+            display as error "webapi `sub': all `times' polls failed; no data were read"
+            exit 198
+        }
         quietly use `"`master'"', clear
         sort _poll
-        display as result _n "[webapi `sub']  `times' polls, `=_N' total rows accumulated"
+        if `nfail' == 0 {
+            display as result _n "[webapi `sub']  `times' polls, `=_N' total rows accumulated"
+        }
+        else {
+            display as result _n "[webapi `sub']  `times' polls (`nfail' failed), `=_N' total rows accumulated"
+        }
         return scalar polls = `times'
+        return scalar failed = `nfail'
+        local http "`okhttp'"
         return scalar nrows = _N
     }
     else {
@@ -270,6 +315,26 @@ void _wa_writeargs(string scalar path, string rowvector keys, string rowvector l
 }
 
 // Escape SMCL braces so Mata's printf() shows text exactly as received.
+// 1 when a failed request is worth sending again: a network error, a
+// timeout, or HTTP 429 or 5xx.
+real scalar _wa_transient(string scalar err, string scalar msg)
+{
+    if (err == "URLError" | strpos(strlower(err), "timeout")) return(1)
+    if (err == "HTTPError") {
+        if (substr(msg, 1, 3) == "429" | substr(msg, 1, 1) == "5") return(1)
+    }
+    return(0)
+}
+
+// The error name and the first 60 characters of its message, SMCL-safe.
+string scalar _wa_short(string scalar err, string scalar msg)
+{
+    string scalar m
+    m = substr(msg, 1, 60)
+    if (strlen(msg) > 60) m = m + "..."
+    return(_wa_smclsafe(err + " " + m))
+}
+
 string scalar _wa_smclsafe(string scalar s)
 {
     s = subinstr(s, "{", char(1))
