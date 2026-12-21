@@ -87,6 +87,14 @@ webapi get using "https://api.example.org/v1/status", ///
 
 `webapi` focuses on the *authenticated request-and-shape* workflow, not on JSON parsing as such. For JSON parsing in other contexts see [`jsonio`](https://github.com/wbuchanan/StataJSON) (Buchanan) and `insheetjson` / `libjson` (Lindsley). Where those read JSON you already have, `webapi` fetches it in one line, with authentication, query parameters, and record flattening.
 
+## Companion book
+
+`webapi` is used in Chapter 3 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
 ## Author and license
 
 Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com), 2026. MIT-licensed. A companion to `googlesheets` and `googlechart`.
