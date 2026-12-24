@@ -11,7 +11,7 @@
 {title:Title}
 
 {p2colset 5 15 17 2}{...}
-{p2col :{cmd:webapi} {hline 2}}Fetch an authenticated JSON web API into Stata as a dataset{p_end}
+{p2col :{cmd:webapi} {hline 2}}Fetch a JSON web API into Stata as a dataset{p_end}
 {p2colreset}{...}
 
 
@@ -56,15 +56,15 @@
 {pstd}
 {cmd:webapi} performs one HTTP request to a JSON web API, authenticates it,
 and reads the reply back into Stata as variables and observations.  It is a
-small, dependency-free generalisation of the pattern documented for
+small generalisation of the pattern documented for
 {help googlesheets} and {help googlechart}: a request to a URL, an
 authentication step, and a JSON reply that must be parsed into memory.
 
 {pstd}
 The network and JSON work is done by a companion Python helper that uses only
 the Python {bf:standard library} (no pip packages, no virtualenv), so the only
-requirement is a working {cmd:python3} on the system PATH ({cmd:python} on
-Windows).  Stata does not ship this interpreter; install Python 3 from
+requirements are Stata 16 or later and a working {cmd:python3} on the system
+PATH ({cmd:python} on Windows).  Stata does not ship this interpreter; install Python 3 from
 python.org or your system's package manager.  The helper selects the array of records named by {cmd:records()},
 flattens each record's nested scalar fields into dotted column names, and
 writes a tab-separated table that {cmd:webapi} imports with
@@ -88,8 +88,8 @@ reply is itself the array of records.{p_end}
 
 {phang}{cmd:stringall} imports every column as a string.  Without it,
 {cmd:webapi} lets {help import delimited} choose each column's type, so a
-column whose values all look like numbers becomes numeric {it:even when the
-JSON sends them as strings}.  This is deliberate: many APIs (Socrata, for
+column whose values all look like numbers becomes numeric
+{it:even when the JSON sends them as strings}.  This is deliberate: many APIs (Socrata, for
 one) send every number as a string, and those columns arrive ready for
 analysis.  The cost is that codes with leading zeros, such as ZIP codes, FIPS
 codes or IDs like {cmd:"001"}, lose the zeros.  Specify {cmd:stringall} to
@@ -129,7 +129,7 @@ returned when polling){p_end}
 {synopt :{cmd:r(failed)}}number of polls that failed and were skipped (polling calls only){p_end}
 
 {pstd}
-Note: a polling call ({cmd:every()} with {cmd:times()}) always replaces the
+Note: a polling call ({cmd:every()}, {cmd:times()}, or both) always replaces the
 data in memory, whether or not {cmd:clear} is specified.{p_end}
 {synoptset 20 tabbed}{...}
 
@@ -169,8 +169,8 @@ keyed by {cmd:_poll} and {cmd:_polltime}:{p_end}
 
 {pstd}
 {bf:Temporary errors.}  When a {cmd:get} request fails with an error that usually
-clears within seconds (HTTP 429 or 5xx, a timeout, or a dropped connection),
-{cmd:webapi} prints a note and sends the request again after 2 seconds, up to
+clears within seconds (HTTP 429 or 5xx, a timeout, or a connection that cannot
+be opened), {cmd:webapi} prints a note and sends the request again after 2 seconds, up to
 two more times.  A {cmd:post} request is never sent twice.  In a polling run
 ({cmd:every()} or {cmd:times()}), a poll that still fails is reported and
 skipped, and polling continues on schedule; {cmd:r(failed)} counts the
@@ -211,7 +211,7 @@ and never commit a token to a public repository.{p_end}
 {title:Companion book}
 
 {pstd}
-{cmd:webapi} is used in Chapter 3 of:{p_end}
+{cmd:webapi} is used in Chapters 3, 5, and 12 of:{p_end}
 
 {phang}
 Booth, E. A., and E. Teas.  January 2027.
@@ -223,5 +223,5 @@ Booth, E. A., and E. Teas.  January 2027.
 {title:Author}
 
 {pstd}
-Eric A. Booth, Sr Researcher, Texas2036.org (eric.a.booth@gmail.com), 2026.
+Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com), 2026.
 MIT-licensed.  A companion to {help googlesheets} and {help googlechart}.

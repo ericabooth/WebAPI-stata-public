@@ -1,7 +1,7 @@
 v 3
-d webapi. Fetch an authenticated JSON web API into Stata as a dataset.
+d webapi. Fetch a JSON web API into Stata as a dataset.
 d
-d A small, dependency-free generalisation of the "web API from Stata"
+d A small generalisation of the "web API from Stata"
 d pattern: a request to a URL, an authentication step (bearer token,
 d API key, or HTTP basic), and a JSON reply parsed back into variables
 d and observations.  The HTTP + auth + JSON-to-table work is done by a
@@ -17,12 +17,12 @@ d KW: web api
 d KW: json
 d KW: http
 d KW: rest
-d KW: oauth
+d KW: bearer token
 d KW: import
 d
-d Author: Eric A. Booth, Sr Researcher, Texas2036.org
+d Author: Eric A. Booth, Sr Researcher, Texas 2036
 d Support: eric.a.booth@gmail.com
-d Distribution-Date: 20261221
+d Distribution-Date: 20261224
 d
 f webapi.ado
 f webapi.sthlp

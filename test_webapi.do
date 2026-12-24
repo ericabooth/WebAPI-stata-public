@@ -1,4 +1,4 @@
-*! test_webapi.do  v0.1.3  (adds the \$limit case)
+*! test_webapi.do  v0.1.5
 *! Smoke test for webapi against two public JSON APIs (no credentials needed).
 version 16.0
 clear all
@@ -12,7 +12,7 @@ if _rc {
 
 *-----------------------------------------------------------------------------
 * (1) A plain public JSON array of objects.  Nested fields (address, company)
-*     flatten automatically to dotted -> underscored column names.
+*     flatten automatically: address.city becomes the variable addresscity.
 *-----------------------------------------------------------------------------
 webapi get using "https://jsonplaceholder.typicode.com/users", clear
 describe, short
