@@ -1,28 +1,17 @@
 *! webapi v0.1.5  2026-12-19
-*! v0.1.5: a GET that meets a temporary error (HTTP 5xx or 429, a timeout, a
-*!   dropped connection) is sent again after 2 seconds, up to two more
-*!   times; in a polling run a poll that still fails is reported and
-*!   skipped, and polling continues (r(failed) counts them).
-*! v0.1.4: the request file is written from Mata, with backslash, line
-*!   break, carriage return and tab escaped: a body() (or header, parameter
-*!   or token) that spans several lines reaches the API whole -- only its
-*!   first line was sent before -- and no user string is macro-expanded or
-*!   re-parsed by Stata on the way.  Header comment lists every() / times().
-*! v0.1.3: reads the reply as UTF-8 (encoding("utf-8")), so accented text no
-*!   longer arrives garbled; every user string (URL, params, headers, tokens,
-*!   body, records, tsv path) is passed with macval(), so a "$" typed as \$
-*!   (Socrata's \$limit) reaches the API unchanged instead of being expanded
-*!   as a global inside webapi (the help now documents \$, because Stata
-*!   expands `=char(36)' in the caller); HTTP error text with quotes, braces,
-*!   backticks or "$" prints intact; the helper keeps a literal
-*!   "a.b" key and a nested a{b} as two columns (with a warning) and turns a
-*!   CRLF inside a value into a single line break.
-*! v0.1.2: bindquote(strict), so a value that contains line breaks stays one
-*!   row (it used to split into extra rows); a "~" in tsv() is expanded here,
-*!   because the Python helper does not expand it.
-*! v0.1.1 2026-08-16: no-output hint reports the actual interpreter (python
-*!   on Windows).  Helper already UTF-8-safe and dependency-free (stdlib urllib).
-*! Fetch an authenticated JSON web API into Stata as a dataset.
+* Versions
+*   0.1.5  2026-12-19  a GET that meets a temporary error (HTTP 5xx or 429, a
+*                      timeout, a dropped connection) is sent again after 2
+*                      seconds, up to two more times; polling continues after a
+*                      missed poll, and r(failed) counts them
+*   0.1.4  2026-11-09  body(), headers, parameters, and tokens may span several
+*                      lines
+*   0.1.3  2026-11-09  replies are read as UTF-8; a "$" typed as \$ in the URL or
+*                      parameters reaches the API as typed; a literal "a.b" key
+*                      and a nested a{b} are two columns
+*   0.1.2  2026-11-08  values may contain line breaks; tsv() accepts a leading ~
+*   0.1.1  2026-08-16  messages name the interpreter in use
+*! Fetch a JSON web API into Stata as a dataset.
 *!
 *! A small, dependency-free generalisation of the pattern documented in
 *! Booth (2026, googlesheets/googlechart): a request to a URL, an

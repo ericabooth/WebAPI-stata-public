@@ -20,7 +20,7 @@ ssc install webapi
 To install the development version from this repository instead:
 
 ```stata
-net install webapi, from("https://raw.githubusercontent.com/ericabooth/webapi-stata-public/main/") replace
+net install webapi, from("https://raw.githubusercontent.com/ericabooth/WebAPI-stata-public/main/") replace
 help webapi
 ```
 
@@ -85,7 +85,7 @@ webapi get using "https://api.example.org/v1/status", ///
 
 ## Relationship to other tools
 
-`webapi` focuses on the *authenticated request-and-shape* workflow, not on JSON parsing as such. For JSON parsing in other contexts see [`jsonio`](https://github.com/wbuchanan/StataJSON) (Buchanan) and `insheetjson` / `libjson` (Lindsley). Where those read JSON you already have, `webapi` fetches it in one line, with authentication, query parameters, and record flattening.
+`webapi` sends the request and arranges the reply as a dataset. For JSON parsing in other contexts see [`jsonio`](https://github.com/wbuchanan/StataJSON) (Buchanan) and `insheetjson` / `libjson` (Lindsley). Where those read JSON you already have, `webapi` fetches it in one line, with authentication, query parameters, and record flattening.
 
 ## Companion book
 
