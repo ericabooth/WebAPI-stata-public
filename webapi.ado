@@ -1,8 +1,8 @@
 *! webapi v0.1.5  2026-12-19
 * Versions
 *   0.1.5  2026-12-19  a GET that meets a temporary error (HTTP 5xx or 429, a
-*                      timeout, a dropped connection) is sent again after 2
-*                      seconds, up to two more times; polling continues after a
+*                      timeout, a connection that cannot be opened) is sent
+*                      again after 2 seconds, up to two more times; polling continues after a
 *                      missed poll, and r(failed) counts them
 *   0.1.4  2026-11-09  body(), headers, parameters, and tokens may span several
 *                      lines
@@ -118,8 +118,8 @@ program define webapi, rclass
 
     forvalues _p = 1/`times' {
       * A GET that meets a temporary server or network error (HTTP 5xx or
-      * 429, a timeout, a dropped connection) is sent again after 2 seconds,
-      * up to two more times.  A POST is never re-sent.
+      * 429, a timeout, a connection that cannot be opened) is sent again
+      * after 2 seconds, up to two more times.  A POST is never re-sent.
       local _try 0
       local _again 1
       while `_again' {

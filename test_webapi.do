@@ -1,5 +1,5 @@
 *! test_webapi.do  v0.1.5
-*! Smoke test for webapi against two public JSON APIs (no credentials needed).
+*! Smoke test for webapi against three public JSON APIs (no credentials needed).
 version 16.0
 clear all
 set more off
